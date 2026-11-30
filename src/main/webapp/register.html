@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MotherNest | Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:linear-gradient(135deg,#fde4ec,#fff);
+}
+.register-container{
+    width:100%;
+    max-width:400px;
+    background:#fff;
+    padding:28px 26px;
+    border-radius:18px;
+    box-shadow:0 16px 36px rgba(233,30,99,0.18);
+    animation:fadeSlide 0.6s ease;
+}
+.register-header{
+    text-align:center;
+    margin-bottom:16px;
+}
+.register-header i.brand-icon{
+    font-size:32px;
+    color:#e91e63;
+    margin-bottom:6px;
+}
+.register-header h2{
+    font-size:22px;
+    color:#e91e63;
+    margin-bottom:4px;
+}
+.register-header p{
+    font-size:13px;
+    color:#777;
+}
+.alert-msg{
+    display:none;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13px;
+    margin-bottom:14px;
+    text-align:center;
+    font-weight:500;
+    background:#ffebee;
+    color:#c62828;
+    border:1px solid #ffcdd2;
+}
+.input-group{
+    margin-bottom:12px;
+}
+.input-group label{
+    font-size:12.5px;
+    color:#555;
+    font-weight:600;
+}
+.input-group i{
+    color:#e91e63;
+    margin-right:5px;
+}
+.input-group input{
+    width:100%;
+    padding:10px 12px;
+    margin-top:4px;
+    border-radius:9px;
+    border:1px solid #ddd;
+    outline:none;
+    font-size:13.5px;
+    transition:0.3s;
+}
+.input-group input:focus{
+    border-color:#e91e63;
+    box-shadow:0 0 0 2px rgba(233,30,99,0.15);
+}
+.register-btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(to right,#ff6fa1,#e91e63);
+    color:#fff;
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:8px;
+    box-shadow:0 8px 18px rgba(233,30,99,0.28);
+    transition:0.3s;
+}
+.register-btn i{
+    margin-right:6px;
+}
+.register-btn:hover{
+    transform:translateY(-1px);
+}
+.register-footer{
+    text-align:center;
+    margin-top:14px;
+    font-size:13px;
+    color:#666;
+    line-height:1.8;
+}
+.register-footer a{
+    color:#e91e63;
+    text-decoration:none;
+    font-weight:600;
+}
+.register-footer a:hover{
+    text-decoration:underline;
+}
+@keyframes fadeSlide{
+    from{opacity:0; transform:translateY(25px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-header">
+        <i class="fa-solid fa-heart-pulse brand-icon"></i>
+        <h2>MotherNest</h2>
+        <p>Create your pregnancy care account</p>
+    </div>
+
+    <div id="msgBox" class="alert-msg"></div>
+
+    <form action="Register_Servlet" method="post">
+        <div class="input-group">
+            <label><i class="fa fa-user"></i>Full Name</label>
+            <input type="text" name="full_name" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fa fa-cake-candles"></i>Age</label>
+            <input type="number" name="age" placeholder="Age (15 - 65)" min="15" max="65" required>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fa fa-id-badge"></i>Username</label>
+            <input type="text" name="username" placeholder="Choose a username" required>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fa fa-lock"></i>Password</label>
+            <input type="password" name="password" placeholder="Create a password" minlength="4" required>
+        </div>
+
+        <div class="input-group">
+            <label><i class="fa fa-person-pregnant"></i>Pregnancy Week (1 - 40)</label>
+            <input type="number" name="pregnancy_week" placeholder="e.g. 12" min="1" max="40" required>
+        </div>
+
+        <button type="submit" class="register-btn">
+            <i class="fa fa-user-plus"></i> Register
+        </button>
+    </form>
+
+    <div class="register-footer">
+        Already have an account? <a href="login.html">Login here</a><br>
+        <a href="index.html"><i class="fa fa-house"></i> Back to Home</a>
+    </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const msg = params.get("msg");
+const box = document.getElementById("msgBox");
+
+if (msg === "exists") {
+    box.innerText = "That username is already taken. Please choose another.";
+    box.style.display = "block";
+} else if (msg === "range") {
+    box.innerText = "Age must be between 15 and 65, and Pregnancy Week between 1 and 40.";
+    box.style.display = "block";
+} else if (msg === "invalid") {
+    box.innerText = "Please fill in all fields with valid details.";
+    box.style.display = "block";
+} else if (msg === "error") {
+    box.innerText = "Unable to complete registration. Please try again.";
+    box.style.display = "block";
+}
+</script>
+</body>
+</html>

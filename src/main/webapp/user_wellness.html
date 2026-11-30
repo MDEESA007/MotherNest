@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MotherNest | Wellness Guidance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#fde4ec,#fff);
+    padding:36px 20px;
+}
+.container{
+    max-width:960px;
+    margin:0 auto;
+}
+h2{
+    text-align:center;
+    color:#e91e63;
+    margin-bottom:8px;
+}
+.sub{
+    text-align:center;
+    color:#666;
+    margin-bottom:30px;
+    font-size:14.5px;
+}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:22px;
+}
+.card{
+    background:#fff;
+    padding:22px;
+    border-radius:18px;
+    box-shadow:0 15px 35px rgba(233,30,99,0.18);
+    transition:0.25s;
+}
+.card:hover{
+    transform:translateY(-5px);
+}
+.card h4{
+    color:#9c27b0;
+    margin:0 0 6px 0;
+}
+.stage-tag{
+    display:inline-block;
+    font-size:11.5px;
+    color:#e91e63;
+    background:#fde4ec;
+    padding:3px 10px;
+    border-radius:12px;
+    margin-bottom:10px;
+    font-weight:600;
+}
+.card p{
+    font-size:14px;
+    color:#555;
+    line-height:1.6;
+    margin:0;
+}
+.empty{
+    background:#fff;
+    padding:28px;
+    border-radius:16px;
+    text-align:center;
+    color:#666;
+    grid-column:1 / -1;
+}
+.back-wrap{
+    text-align:center;
+    margin-top:34px;
+}
+.back{
+    display:inline-block;
+    padding:10px 24px;
+    border-radius:25px;
+    border:2px solid #e91e63;
+    text-decoration:none;
+    color:#e91e63;
+    font-weight:600;
+    background:#fff;
+}
+.back:hover{
+    background:#e91e63;
+    color:#fff;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2><i class="fa fa-spa"></i> Personalized Wellness Guidance</h2>
+    <p class="sub" id="subText">Care tips tailored for your pregnancy stage</p>
+
+    <div class="cards" id="wellnessCards">
+        <div class="empty">Loading wellness guidance...</div>
+    </div>
+
+    <div class="back-wrap">
+        <a class="back" id="backLink" href="user_dashboard.html">
+            <i class="fa fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let username = params.get("username");
+
+function loadWellness(u) {
+    username = u;
+    document.getElementById("backLink").href = "user_dashboard.html?username=" + encodeURIComponent(u);
+
+    fetch("UserViewWellnessServlet?username=" + encodeURIComponent(u))
+        .then(res => res.json())
+        .then(data => {
+            const box = document.getElementById("wellnessCards");
+            box.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "No wellness guidance available for your current stage yet.";
+                box.appendChild(empty);
+                return;
+            }
+
+            data.forEach(w => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const h4 = document.createElement("h4");
+                h4.textContent = w.type || "Wellness Tip";
+
+                const tag = document.createElement("span");
+                tag.className = "stage-tag";
+                tag.textContent = w.weekRange || "All Weeks";
+
+                const p = document.createElement("p");
+                p.textContent = w.message || "";
+
+                card.appendChild(h4);
+                card.appendChild(tag);
+                card.appendChild(p);
+                box.appendChild(card);
+            });
+        })
+        .catch(() => {
+            const box = document.getElementById("wellnessCards");
+            box.innerHTML = "<div class='empty'>Unable to load wellness guidance right now.</div>";
+        });
+}
+
+const sessionUrl = username
+    ? "SessionInfoServlet?username=" + encodeURIComponent(username)
+    : "SessionInfoServlet";
+
+fetch(sessionUrl)
+    .then(res => res.json())
+    .then(data => {
+        if (!data.loggedIn) {
+            window.location.href = "login.html?msg=session_required";
+            return;
+        }
+        document.getElementById("subText").textContent =
+            "Care tips specially curated for Week " + data.pregnancyWeek + " of your pregnancy";
+        loadWellness(data.username);
+    })
+    .catch(() => {
+        if (username) {
+            loadWellness(username);
+        } else {
+            window.location.href = "login.html?msg=session_required";
+        }
+    });
+</script>
+</body>
+</html>

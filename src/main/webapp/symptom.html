@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MotherNest | Symptom Monitoring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#fde4ec,#fff);
+    padding:30px 16px;
+}
+.container{
+    max-width:680px;
+    margin:20px auto;
+    background:#fff;
+    padding:36px;
+    border-radius:24px;
+    box-shadow:0 25px 55px rgba(233,30,99,0.22);
+}
+h2{
+    text-align:center;
+    color:#e91e63;
+    margin-top:0;
+}
+.subtitle{
+    text-align:center;
+    font-size:13.5px;
+    color:#777;
+    margin-bottom:24px;
+}
+.banner{
+    display:none;
+    padding:10px 14px;
+    border-radius:10px;
+    background:#ffebee;
+    color:#c62828;
+    font-size:13.5px;
+    text-align:center;
+    margin-bottom:16px;
+}
+.form-group{
+    margin-bottom:18px;
+}
+label{
+    font-size:14px;
+    font-weight:600;
+    color:#333;
+}
+select, textarea{
+    width:100%;
+    padding:12px 14px;
+    margin-top:8px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    font-size:14px;
+    outline:none;
+}
+select:focus, textarea:focus{
+    border-color:#e91e63;
+}
+textarea{
+    resize:vertical;
+    height:90px;
+}
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:35px;
+    background:linear-gradient(to right,#ff6fa1,#e91e63);
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:12px;
+    box-shadow:0 10px 25px rgba(233,30,99,0.28);
+}
+button:hover{
+    transform:translateY(-2px);
+}
+.history{
+    margin-top:30px;
+    border-top:1px solid #f3d6e0;
+    padding-top:20px;
+}
+.history h3{
+    color:#e91e63;
+    font-size:17px;
+    margin-bottom:12px;
+}
+.history-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+.history-table th{
+    background:#fde4ec;
+    color:#c2185b;
+    padding:8px;
+    text-align:left;
+}
+.history-table td{
+    padding:8px;
+    border-bottom:1px solid #f5e6ec;
+    color:#555;
+}
+.back{
+    margin-top:22px;
+    text-align:center;
+}
+.back a{
+    text-decoration:none;
+    color:#e91e63;
+    font-weight:600;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2><i class="fa fa-notes-medical"></i> Symptom Monitoring</h2>
+    <div class="subtitle">Track your daily health for better care</div>
+
+    <div id="msgBox" class="banner"></div>
+
+    <form action="SymptomServlet" method="post">
+        <input type="hidden" name="username" id="usernameField">
+
+        <div class="form-group">
+            <label>Nausea</label>
+            <select name="nausea" required>
+                <option value="">-- Select --</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Fatigue Level</label>
+            <select name="fatigue" required>
+                <option value="">-- Select --</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Pain or Discomfort (optional)</label>
+            <textarea name="pain" placeholder="Describe any pain or discomfort (leave blank if none)..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Mood</label>
+            <select name="mood" required>
+                <option value="">-- Select --</option>
+                <option value="Happy">Happy</option>
+                <option value="Normal">Normal</option>
+                <option value="Sad">Sad</option>
+                <option value="Anxious">Anxious</option>
+            </select>
+        </div>
+
+        <button type="submit">
+            <i class="fa fa-paper-plane"></i> Submit Symptoms
+        </button>
+    </form>
+
+    <div class="history" id="historySection" style="display:none;">
+        <h3><i class="fa fa-clock-rotate-left"></i> Recent Symptom Check-ins</h3>
+        <div style="overflow-x:auto;">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Nausea</th>
+                        <th>Fatigue</th>
+                        <th>Pain</th>
+                        <th>Mood</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="back">
+        <a id="backLink" href="user_dashboard.html">
+            <i class="fa fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let user = params.get("username");
+const msg = params.get("msg");
+
+if (msg === "invalid") {
+    const b = document.getElementById("msgBox");
+    b.innerText = "Please select nausea, fatigue level, and mood.";
+    b.style.display = "block";
+} else if (msg === "error") {
+    const b = document.getElementById("msgBox");
+    b.innerText = "Could not save symptoms. Please try again.";
+    b.style.display = "block";
+}
+
+function setupUser(u) {
+    user = u;
+    document.getElementById("usernameField").value = u;
+    document.getElementById("backLink").href = "user_dashboard.html?username=" + encodeURIComponent(u);
+
+    fetch("SymptomServlet?action=history&username=" + encodeURIComponent(u))
+        .then(r => r.json())
+        .then(rows => {
+            if (!rows || rows.length === 0) return;
+            document.getElementById("historySection").style.display = "block";
+            const tbody = document.getElementById("historyBody");
+            tbody.innerHTML = "";
+            rows.forEach(item => {
+                const tr = document.createElement("tr");
+                [item.date || "-", item.nausea, item.fatigue, item.pain || "-", item.mood].forEach(val => {
+                    const td = document.createElement("td");
+                    td.textContent = val;
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        })
+        .catch(() => {});
+}
+
+const sessionUrl = user
+    ? "SessionInfoServlet?username=" + encodeURIComponent(user)
+    : "SessionInfoServlet";
+
+fetch(sessionUrl)
+    .then(r => r.json())
+    .then(data => {
+        if (!data.loggedIn) {
+            window.location.href = "login.html?msg=session_required";
+            return;
+        }
+        setupUser(data.username);
+    })
+    .catch(() => {
+        if (user) {
+            setupUser(user);
+        } else {
+            window.location.href = "login.html?msg=session_required";
+        }
+    });
+</script>
+</body>
+</html>

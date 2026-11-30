@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>About | MotherNest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+body{
+    background:#fff;
+}
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:18px 60px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+.logo{
+    font-size:25px;
+    font-weight:700;
+    color:#e91e63;
+}
+.logo i{
+    margin-right:8px;
+}
+nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+}
+nav a{
+    text-decoration:none;
+    color:#555;
+    font-weight:500;
+    font-size:14px;
+}
+nav a i{
+    margin-right:6px;
+    color:#e91e63;
+}
+nav a:hover{
+    color:#e91e63;
+}
+.about{
+    padding:60px 100px;
+    background:linear-gradient(120deg,#fff,#fde4ec);
+    min-height:80vh;
+}
+.about h1{
+    font-size:38px;
+    color:#e91e63;
+    margin-bottom:20px;
+}
+.about h1 i{
+    margin-right:10px;
+}
+.about > p{
+    font-size:15px;
+    color:#555;
+    line-height:1.8;
+    max-width:900px;
+    margin-bottom:20px;
+}
+.features{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:25px;
+    margin-top:36px;
+}
+.feature-box{
+    background:#fff;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+.feature-box:hover{
+    transform:translateY(-5px);
+}
+.feature-box i{
+    font-size:30px;
+    color:#e91e63;
+    margin-bottom:12px;
+}
+.feature-box h3{
+    font-size:17px;
+    margin-bottom:10px;
+    color:#333;
+}
+.feature-box p{
+    font-size:13.5px;
+    color:#666;
+    line-height:1.6;
+}
+footer{
+    background:linear-gradient(to right,#ff6fa1,#e91e63);
+    color:#fff;
+    padding:18px 50px;
+    text-align:center;
+    font-size:13px;
+}
+@media(max-width:900px){
+    header{
+        padding:16px 24px;
+        justify-content:center;
+    }
+    .about{
+        padding:40px 24px;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fa-solid fa-heart-pulse"></i>MotherNest</div>
+    <nav>
+        <a href="index.html"><i class="fa fa-house"></i>Home</a>
+        <a href="admin_login.html"><i class="fa fa-user-shield"></i>Admin</a>
+        <a href="login.html"><i class="fa fa-person-pregnant"></i>Mother Login</a>
+        <a href="register.html"><i class="fa fa-user-plus"></i>Register</a>
+        <a href="about.html"><i class="fa fa-circle-info"></i>About</a>
+    </nav>
+</header>
+
+<section class="about">
+    <h1><i class="fa fa-heart"></i>About MotherNest</h1>
+
+    <p>
+        MotherNest is an intelligent maternity care platform designed to support
+        expectant mothers throughout their pregnancy journey. Our goal is to
+        provide personalized care, emotional support, and health guidance using
+        modern technology.
+    </p>
+
+    <p>
+        From pregnancy tracking to nutrition planning and health reminders,
+        MotherNest ensures that every mother feels confident, informed, and
+        supported during this beautiful phase of life.
+    </p>
+
+    <div class="features">
+        <div class="feature-box">
+            <i class="fa fa-calendar-check"></i>
+            <h3>Weekly Pregnancy Tracking</h3>
+            <p>Track pregnancy progress week by week with health insights and tips.</p>
+        </div>
+
+        <div class="feature-box">
+            <i class="fa fa-heartbeat"></i>
+            <h3>Health Monitoring</h3>
+            <p>Monitor vital health details and receive timely AI-assisted alerts.</p>
+        </div>
+
+        <div class="feature-box">
+            <i class="fa fa-apple-whole"></i>
+            <h3>Nutrition Guidance</h3>
+            <p>Stage-based diet and wellness plans for a healthy mother and baby.</p>
+        </div>
+
+        <div class="feature-box">
+            <i class="fa fa-user-doctor"></i>
+            <h3>Care Reminders</h3>
+            <p>Stay on top of hydration, medications, and prenatal doctor visits.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    © 2026 MotherNest | Caring for Mothers with Love & Technology
+</footer>
+
+</body>
+</html>
