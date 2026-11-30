@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+             http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+
+    <display-name>MotherNest Pregnancy Care</display-name>
+
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+    </welcome-file-list>
+
+    <!-- ===== USER AUTH ===== -->
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>com.servlet.Login_Servlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/LoginServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>RegisterServlet</servlet-name>
+        <servlet-class>com.servlet.Register_Servlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>RegisterServlet</servlet-name>
+        <url-pattern>/RegisterServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>com.servlet.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/LogoutServlet</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== SESSION INFO ===== -->
+    <servlet>
+        <servlet-name>SessionInfoServlet</servlet-name>
+        <servlet-class>com.servlet.SessionInfoServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SessionInfoServlet</servlet-name>
+        <url-pattern>/SessionInfoServlet</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== USER FEATURES ===== -->
+    <servlet>
+        <servlet-name>SymptomServlet</servlet-name>
+        <servlet-class>com.servlet.SymptomServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SymptomServlet</servlet-name>
+        <url-pattern>/SymptomServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AIAnalysisServlet</servlet-name>
+        <servlet-class>com.servlet.AIAnalysisServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AIAnalysisServlet</servlet-name>
+        <url-pattern>/AIAnalysisServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>PregnancyWeekServlet</servlet-name>
+        <servlet-class>com.servlet.PregnancyWeekServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PregnancyWeekServlet</servlet-name>
+        <url-pattern>/PregnancyWeekServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>UpdateWeekServlet</servlet-name>
+        <servlet-class>com.servlet.UpdateWeekServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UpdateWeekServlet</servlet-name>
+        <url-pattern>/UpdateWeekServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>UserViewReminderServlet</servlet-name>
+        <servlet-class>com.servlet.UserViewReminderServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UserViewReminderServlet</servlet-name>
+        <url-pattern>/UserViewReminderServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>UserViewWellnessServlet</servlet-name>
+        <servlet-class>com.servlet.UserViewWellnessServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UserViewWellnessServlet</servlet-name>
+        <url-pattern>/UserViewWellnessServlet</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== ADMIN ===== -->
+    <servlet>
+        <servlet-name>AdminLoginServlet</servlet-name>
+        <servlet-class>com.servlet.AdminLoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminLoginServlet</servlet-name>
+        <url-pattern>/AdminLoginServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminAddReminderServlet</servlet-name>
+        <servlet-class>com.servlet.AdminAddReminderServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminAddReminderServlet</servlet-name>
+        <url-pattern>/AdminAddReminderServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminAddWellnessServlet</servlet-name>
+        <servlet-class>com.servlet.AdminAddWellnessServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminAddWellnessServlet</servlet-name>
+        <url-pattern>/AdminAddWellnessServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminViewSymptomsServlet</servlet-name>
+        <servlet-class>com.servlet.AdminViewSymptomsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminViewSymptomsServlet</servlet-name>
+        <url-pattern>/AdminViewSymptomsServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ViewUsersServlet</servlet-name>
+        <servlet-class>com.servlet.ViewUsersServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ViewUsersServlet</servlet-name>
+        <url-pattern>/ViewUsersServlet</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== SESSION CONFIG ===== -->
+    <session-config>
+        <session-timeout>60</session-timeout>
+    </session-config>
+
+</web-app>
