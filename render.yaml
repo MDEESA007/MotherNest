@@ -4,14 +4,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
+    healthCheckPath: /index.html
     envVars:
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        value: "3306"
-      - key: DB_NAME
-        value: pregnancycare
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
+      - key: MYSQL_URL
         sync: false
