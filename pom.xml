@@ -38,6 +38,7 @@
                 <version>3.4.0</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <warSourceExcludes>WEB-INF/lib/javax.servlet-api-*.jar,WEB-INF/lib/mysql-connector-j-*.jar</warSourceExcludes>
                     <packagingExcludes>WEB-INF/lib/javax.servlet-api-*.jar</packagingExcludes>
                 </configuration>
             </plugin>

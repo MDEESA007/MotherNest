@@ -238,11 +238,13 @@ function setupUser(u) {
         .catch(() => {});
 }
 
-const sessionUrl = user
-    ? "SessionInfoServlet?username=" + encodeURIComponent(user)
-    : "SessionInfoServlet";
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
 
-fetch(sessionUrl)
+fetch("SessionInfoServlet")
     .then(r => r.json())
     .then(data => {
         if (!data.loggedIn) {
@@ -252,11 +254,7 @@ fetch(sessionUrl)
         setupUser(data.username);
     })
     .catch(() => {
-        if (user) {
-            setupUser(user);
-        } else {
-            window.location.href = "login.html?msg=session_required";
-        }
+        window.location.href = "login.html?msg=session_required";
     });
 </script>
 </body>

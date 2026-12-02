@@ -40,6 +40,7 @@ public class DBConnection {
 		String pass = envOrDefault("DB_PASSWORD", "MYSQLPASSWORD", "");
 
 		if (url == null) {
+			String sslMode = envOrDefault("DB_SSL", null, "PREFERRED");
 			String mysqlUrl = envOrDefault("MYSQL_URL", "DATABASE_URL", null);
 			if (mysqlUrl != null && mysqlUrl.startsWith("mysql://")) {
 				URI uri = URI.create(mysqlUrl);
@@ -55,14 +56,20 @@ public class DBConnection {
 						pass = parts[1];
 					}
 				}
+				String query = uri.getQuery();
+				if (query != null && query.toUpperCase().contains("REQUIRED")) {
+					sslMode = "REQUIRED";
+				}
 				url = "jdbc:mysql://" + host + ":" + port + "/" + db
-						+ "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
+						+ "?sslMode=" + sslMode + "&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
 			} else {
 				String host = envOrDefault("DB_HOST", "MYSQLHOST", "localhost");
 				String port = envOrDefault("DB_PORT", "MYSQLPORT", "3306");
 				String db = envOrDefault("DB_NAME", "MYSQLDATABASE", "pregnancycare");
+				boolean isLocal = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host);
 				url = "jdbc:mysql://" + host + ":" + port + "/" + db
-						+ "?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
+						+ (isLocal ? "?createDatabaseIfNotExist=true&" : "?")
+						+ "sslMode=" + sslMode + "&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
 			}
 		}
 

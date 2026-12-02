@@ -28,7 +28,8 @@ public class Register_Servlet extends HttpServlet {
 		String password = ServletUtils.trim(request.getParameter("password"));
 		String pregnancyWeekStr = ServletUtils.trim(request.getParameter("pregnancy_week"));
 
-		if (ServletUtils.isBlank(fullName) || ServletUtils.isBlank(username) || ServletUtils.isBlank(password)) {
+		if (ServletUtils.isBlank(fullName) || ServletUtils.isBlank(username) || ServletUtils.isBlank(password)
+				|| password.length() < 4) {
 			response.sendRedirect("register.html?msg=invalid");
 			return;
 		}

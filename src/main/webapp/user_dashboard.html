@@ -308,7 +308,7 @@ const msg = params.get("msg");
 
 const banner = document.getElementById("statusBanner");
 if (msg === "symptom_saved") {
-    banner.innerText = "Your symptoms were saved! Click 'AI Health Analysis' to view personalized insights.";
+    banner.innerHTML = "Your symptoms were saved! <a href='AIAnalysisServlet' style='color:#1b5e20;font-weight:700;text-decoration:underline;margin-left:6px;'>View AI Health Analysis &rarr;</a>";
     banner.style.display = "block";
 } else if (msg === "invalid_week") {
     banner.className = "banner error";
@@ -320,9 +320,13 @@ if (msg === "symptom_saved") {
     banner.style.display = "block";
 }
 
-const sessionUrl = currentUsername
-    ? "SessionInfoServlet?username=" + encodeURIComponent(currentUsername)
-    : "SessionInfoServlet";
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
+const sessionUrl = "SessionInfoServlet";
 
 fetch(sessionUrl)
     .then(res => res.json())

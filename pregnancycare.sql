@@ -37,8 +37,7 @@ CREATE TABLE IF NOT EXISTS `admin` (
 -- --------------------------------------------------------
 -- Table structure for `symptoms`
 -- --------------------------------------------------------
-DROP TABLE IF EXISTS `symptoms`;
-CREATE TABLE `symptoms` (
+CREATE TABLE IF NOT EXISTS `symptoms` (
   `id` int NOT NULL AUTO_INCREMENT,
   `username` varchar(50) NOT NULL,
   `nausea` varchar(20) NOT NULL,

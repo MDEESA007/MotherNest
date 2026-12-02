@@ -84,10 +84,6 @@ public final class ServletUtils {
 				return ((String) sessionUser).trim();
 			}
 		}
-		String paramUser = request.getParameter("username");
-		if (!isBlank(paramUser) && !"null".equalsIgnoreCase(paramUser.trim())) {
-			return paramUser.trim();
-		}
 		return null;
 	}
 
