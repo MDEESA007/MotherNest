@@ -3,11 +3,19 @@ package com.servlet;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 public final class ServletUtils {
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	public static final String ROLE_USER = "USER";
+	public static final String ROLE_ADMIN = "ADMIN";
 
 	private ServletUtils() {
 	}
@@ -87,8 +95,108 @@ public final class ServletUtils {
 		return null;
 	}
 
+	public static Integer resolveUserId(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			Object userId = session.getAttribute("userId");
+			if (userId instanceof Integer) {
+				return (Integer) userId;
+			}
+		}
+		return null;
+	}
+
+	public static String resolveRole(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			Object role = session.getAttribute("role");
+			if (role instanceof String) {
+				return (String) role;
+			}
+		}
+		return null;
+	}
+
+	public static boolean isUser(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		return session != null
+				&& ROLE_USER.equals(session.getAttribute("role"))
+				&& resolveUserId(request) != null
+				&& resolveUsername(request) != null;
+	}
+
 	public static boolean isAdmin(HttpServletRequest request) {
 		HttpSession session = request.getSession(false);
-		return session != null && Boolean.TRUE.equals(session.getAttribute("isAdmin"));
+		return session != null
+				&& ROLE_ADMIN.equals(session.getAttribute("role"))
+				&& Boolean.TRUE.equals(session.getAttribute("isAdmin"));
+	}
+
+	public static String getOrCreateCsrfToken(HttpSession session) {
+		if (session == null) {
+			return "";
+		}
+		Object existing = session.getAttribute("csrfToken");
+		if (existing instanceof String && !((String) existing).isEmpty()) {
+			return (String) existing;
+		}
+		byte[] bytes = new byte[32];
+		SECURE_RANDOM.nextBytes(bytes);
+		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+		session.setAttribute("csrfToken", token);
+		return token;
+	}
+
+	public static boolean isValidCsrf(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session == null) {
+			return false;
+		}
+		Object expectedObj = session.getAttribute("csrfToken");
+		if (!(expectedObj instanceof String) || ((String) expectedObj).isEmpty()) {
+			return false;
+		}
+		String expected = (String) expectedObj;
+		String provided = trim(request.getHeader("X-CSRF-Token"));
+		if (provided.isEmpty()) {
+			provided = trim(request.getParameter("csrfToken"));
+		}
+		if (provided.isEmpty()) {
+			return false;
+		}
+		return MessageDigest.isEqual(
+				expected.getBytes(StandardCharsets.UTF_8),
+				provided.getBytes(StandardCharsets.UTF_8)
+		);
+	}
+
+	public static void applyNoCacheHeaders(HttpServletResponse response) {
+		response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+		response.setHeader("Pragma", "no-cache");
+		response.setDateHeader("Expires", 0);
+	}
+
+	public static boolean isHttpsRequest(HttpServletRequest request) {
+		if (request.isSecure()) {
+			return true;
+		}
+		String proto = request.getHeader("X-Forwarded-Proto");
+		return proto != null && "https".equalsIgnoreCase(proto.trim());
+	}
+
+	public static void writeSessionCookie(HttpServletRequest request, HttpServletResponse response, String sessionId, int maxAgeSeconds) {
+		String contextPath = request.getContextPath();
+		String cookiePath = (contextPath == null || contextPath.isEmpty()) ? "/" : contextPath;
+		StringBuilder sb = new StringBuilder();
+		sb.append("JSESSIONID=").append(sessionId == null ? "" : sessionId);
+		sb.append("; Path=").append(cookiePath);
+		sb.append("; HttpOnly; SameSite=Lax");
+		if (maxAgeSeconds >= 0) {
+			sb.append("; Max-Age=").append(maxAgeSeconds);
+		}
+		if (isHttpsRequest(request)) {
+			sb.append("; Secure");
+		}
+		response.setHeader("Set-Cookie", sb.toString());
 	}
 }

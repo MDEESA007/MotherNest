@@ -1,4 +1,4 @@
--- MotherNest Pregnancy Care Database Schema
+-- MotherNest Pregnancy Care Database Schema & Non-Destructive Migration
 -- Compatible with MySQL 8.x / MariaDB
 
 CREATE DATABASE IF NOT EXISTS `pregnancycare`
@@ -8,7 +8,7 @@ CREATE DATABASE IF NOT EXISTS `pregnancycare`
 USE `pregnancycare`;
 
 -- --------------------------------------------------------
--- Table structure for `users` (Mothers)
+-- 1. Table structure for `users` (Mothers) with RBAC `role`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `users` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -17,25 +17,27 @@ CREATE TABLE IF NOT EXISTS `users` (
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
   `pregnancy_week` int NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'USER',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for `admin`
+-- 2. Table structure for `admin` with RBAC `role`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `admin` (
   `id` int NOT NULL AUTO_INCREMENT,
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'ADMIN',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_admin_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for `symptoms`
+-- 3. Table structure for `symptoms`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `symptoms` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -50,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `symptoms` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for `wellness_guidance`
+-- 4. Table structure for `wellness_guidance`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `wellness_guidance` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -62,25 +64,103 @@ CREATE TABLE IF NOT EXISTS `wellness_guidance` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Table structure for `reminders`
+-- 5. Table structure for `reminders` (Supports both global admin tips & per-user reminders)
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `reminders` (
   `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NULL,
   `type` varchar(100) NOT NULL,
+  `title` varchar(150) NULL,
+  `description` text NULL,
   `message` text NOT NULL,
+  `reminder_date` date NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'PENDING',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_reminders_user_date` (`user_id`, `reminder_date`),
+  CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
--- Seed initial data (idempotent)
+-- Non-destructive migration for existing databases (MySQL 8.x & MariaDB safe)
+-- Preserves all existing tables and records.
 -- --------------------------------------------------------
-INSERT IGNORE INTO `admin` (`username`, `password`) VALUES
-('admin', 'admin123');
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role') = 0,
+  'ALTER TABLE `users` ADD COLUMN `role` varchar(20) NOT NULL DEFAULT ''USER'' AFTER `pregnancy_week`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-INSERT IGNORE INTO `users` (`full_name`, `age`, `username`, `password`, `pregnancy_week`) VALUES
-('Yamuna', 25, 'yamuna', '12345', 10);
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'admin' AND COLUMN_NAME = 'role') = 0,
+  'ALTER TABLE `admin` ADD COLUMN `role` varchar(20) NOT NULL DEFAULT ''ADMIN'' AFTER `password`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'user_id') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `user_id` int NULL AFTER `id`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'title') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `title` varchar(150) NULL AFTER `type`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'description') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `description` text NULL AFTER `title`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'reminder_date') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `reminder_date` date NULL AFTER `message`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'status') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `status` varchar(20) NOT NULL DEFAULT ''PENDING'' AFTER `reminder_date`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND COLUMN_NAME = 'updated_at') = 0,
+  'ALTER TABLE `reminders` ADD COLUMN `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND INDEX_NAME = 'idx_reminders_user_date') = 0,
+  'ALTER TABLE `reminders` ADD INDEX `idx_reminders_user_date` (`user_id`, `reminder_date`)',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = (SELECT IF(
+  (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reminders' AND CONSTRAINT_NAME = 'fk_reminders_user') = 0,
+  'ALTER TABLE `reminders` ADD CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- --------------------------------------------------------
+-- Seed initial wellness & reminder tips (idempotent; no plain-text passwords stored)
+-- Note: For a brand-new empty database, set INITIAL_ADMIN_USERNAME and
+-- INITIAL_ADMIN_PASSWORD env vars so DBConnection seeds a BCrypt-hashed admin.
+-- --------------------------------------------------------
 INSERT INTO `wellness_guidance` (`type`, `week_range`, `message`)
 SELECT * FROM (
   SELECT 'Nutrition' AS type, '1 - 12 Weeks (First Trimester)' AS week_range, 'Include folate-rich foods like spinach, lentils, and citrus fruits to support early neural development.' AS message
@@ -103,4 +183,4 @@ SELECT * FROM (
   UNION ALL
   SELECT 'Medicine Reminder', 'Take your prescribed prenatal vitamins, folic acid, and iron supplements on time.'
 ) AS seed_reminders
-WHERE NOT EXISTS (SELECT 1 FROM `reminders` LIMIT 1);
+WHERE NOT EXISTS (SELECT 1 FROM `reminders` WHERE `user_id` IS NULL LIMIT 1);

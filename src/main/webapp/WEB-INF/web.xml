@@ -12,6 +12,17 @@
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 
+    <!-- ===== SECURITY FILTER (RBAC, SESSION, CSRF, NO-CACHE) ===== -->
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.servlet.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
     <!-- ===== USER AUTH ===== -->
     <servlet>
         <servlet-name>Login_Servlet</servlet-name>
@@ -46,6 +57,15 @@
     <servlet-mapping>
         <servlet-name>LogoutServlet</servlet-name>
         <url-pattern>/LogoutServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ChangePasswordServlet</servlet-name>
+        <servlet-class>com.servlet.ChangePasswordServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ChangePasswordServlet</servlet-name>
+        <url-pattern>/ChangePasswordServlet</url-pattern>
     </servlet-mapping>
 
     <!-- ===== SESSION INFO ===== -->
@@ -105,6 +125,15 @@
     </servlet-mapping>
 
     <servlet>
+        <servlet-name>ReminderServlet</servlet-name>
+        <servlet-class>com.servlet.ReminderServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReminderServlet</servlet-name>
+        <url-pattern>/ReminderServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
         <servlet-name>UserViewWellnessServlet</servlet-name>
         <servlet-class>com.servlet.UserViewWellnessServlet</servlet-class>
     </servlet>
@@ -161,7 +190,11 @@
 
     <!-- ===== SESSION CONFIG ===== -->
     <session-config>
-        <session-timeout>60</session-timeout>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
 </web-app>

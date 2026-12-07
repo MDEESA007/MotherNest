@@ -131,6 +131,7 @@ button:hover{
     <div id="msgBox" class="banner"></div>
 
     <form action="SymptomServlet" method="post">
+        <input type="hidden" name="csrfToken" id="csrfTokenField">
         <input type="hidden" name="username" id="usernameField">
 
         <div class="form-group">
@@ -250,6 +251,9 @@ fetch("SessionInfoServlet")
         if (!data.loggedIn) {
             window.location.href = "login.html?msg=session_required";
             return;
+        }
+        if (data.csrfToken) {
+            document.getElementById("csrfTokenField").value = data.csrfToken;
         }
         setupUser(data.username);
     })

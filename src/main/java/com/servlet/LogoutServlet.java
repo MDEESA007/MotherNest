@@ -14,10 +14,12 @@ public class LogoutServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		ServletUtils.applyNoCacheHeaders(response);
 		HttpSession session = request.getSession(false);
 		if (session != null) {
 			session.invalidate();
 		}
+		ServletUtils.writeSessionCookie(request, response, "", 0);
 		response.sendRedirect("index.html?msg=logged_out");
 	}
 

@@ -107,6 +107,7 @@ button:hover{
     <div id="msgBox" class="banner"></div>
 
     <form action="AdminAddWellnessServlet" method="post">
+        <input type="hidden" name="csrfToken" id="csrfTokenField">
         <div class="form-group">
             <label>Guidance Type</label>
             <select name="type" required>
@@ -171,9 +172,15 @@ fetch("SessionInfoServlet")
     .then(data => {
         if (!data.isAdmin) {
             window.location.href = "admin_login.html?msg=session_required";
+            return;
+        }
+        if (data.csrfToken) {
+            document.getElementById("csrfTokenField").value = data.csrfToken;
         }
     })
-    .catch(() => {});
+    .catch(() => {
+        window.location.href = "admin_login.html?msg=session_required";
+    });
 </script>
 </body>
 </html>

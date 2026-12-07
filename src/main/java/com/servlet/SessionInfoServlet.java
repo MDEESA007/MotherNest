@@ -19,53 +19,68 @@ public class SessionInfoServlet extends HttpServlet {
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		response.setContentType("application/json;charset=UTF-8");
-		response.setHeader("Cache-Control", "no-store");
+		ServletUtils.applyNoCacheHeaders(response);
 		PrintWriter out = response.getWriter();
 
 		HttpSession session = request.getSession(false);
-		boolean isAdmin = session != null && Boolean.TRUE.equals(session.getAttribute("isAdmin"));
-		String adminUsername = session != null && session.getAttribute("adminUsername") instanceof String
-				? (String) session.getAttribute("adminUsername")
-				: "";
-
-		String username = ServletUtils.resolveUsername(request);
-		if (username == null) {
-			out.print("{\"loggedIn\":false,\"isAdmin\":" + isAdmin
-					+ ",\"adminUsername\":\"" + ServletUtils.escapeJson(adminUsername) + "\"}");
+		if (session == null) {
+			out.print("{\"loggedIn\":false,\"isAdmin\":false,\"role\":\"GUEST\"}");
 			return;
 		}
 
+		String csrfToken = ServletUtils.getOrCreateCsrfToken(session);
+
+		if (ServletUtils.isAdmin(request)) {
+			String adminUsername = session.getAttribute("adminUsername") instanceof String
+					? (String) session.getAttribute("adminUsername")
+					: "";
+			out.print("{\"loggedIn\":false"
+					+ ",\"isAdmin\":true"
+					+ ",\"role\":\"ADMIN\""
+					+ ",\"adminUsername\":\"" + ServletUtils.escapeJson(adminUsername) + "\""
+					+ ",\"csrfToken\":\"" + ServletUtils.escapeJson(csrfToken) + "\"}");
+			return;
+		}
+
+		if (!ServletUtils.isUser(request)) {
+			out.print("{\"loggedIn\":false,\"isAdmin\":false,\"role\":\"GUEST\"}");
+			return;
+		}
+
+		Integer userId = ServletUtils.resolveUserId(request);
+		String username = ServletUtils.resolveUsername(request);
+
 		try (Connection con = DBConnection.getConnection();
 			 PreparedStatement ps = con.prepareStatement(
-				 "SELECT full_name, age, pregnancy_week FROM users WHERE username=?")) {
-			ps.setString(1, username);
+				 "SELECT full_name, age, pregnancy_week, role FROM users WHERE id=? AND username=?")) {
+			ps.setInt(1, userId);
+			ps.setString(2, username);
 			try (ResultSet rs = ps.executeQuery()) {
 				if (rs.next()) {
 					String fullName = rs.getString("full_name");
 					int age = rs.getInt("age");
 					int week = rs.getInt("pregnancy_week");
+					String role = rs.getString("role");
 
-					if (session != null) {
-						session.setAttribute("username", username);
-						session.setAttribute("fullName", fullName);
-						session.setAttribute("pregnancyWeek", week);
-					}
+					session.setAttribute("fullName", fullName);
+					session.setAttribute("pregnancyWeek", week);
 
 					out.print("{\"loggedIn\":true"
+							+ ",\"userId\":" + userId
 							+ ",\"username\":\"" + ServletUtils.escapeJson(username) + "\""
 							+ ",\"fullName\":\"" + ServletUtils.escapeJson(fullName) + "\""
 							+ ",\"age\":" + age
 							+ ",\"pregnancyWeek\":" + week
-							+ ",\"isAdmin\":" + isAdmin
-							+ ",\"adminUsername\":\"" + ServletUtils.escapeJson(adminUsername) + "\"}");
+							+ ",\"role\":\"" + ServletUtils.escapeJson(role) + "\""
+							+ ",\"isAdmin\":false"
+							+ ",\"csrfToken\":\"" + ServletUtils.escapeJson(csrfToken) + "\"}");
 					return;
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			System.err.println("[SessionInfoServlet] Error: " + e.getClass().getSimpleName());
 		}
 
-		out.print("{\"loggedIn\":false,\"isAdmin\":" + isAdmin
-				+ ",\"adminUsername\":\"" + ServletUtils.escapeJson(adminUsername) + "\"}");
+		out.print("{\"loggedIn\":false,\"isAdmin\":false,\"role\":\"GUEST\"}");
 	}
 }

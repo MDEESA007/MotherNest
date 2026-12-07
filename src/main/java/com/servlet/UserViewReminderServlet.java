@@ -62,7 +62,7 @@ public class UserViewReminderServlet extends HttpServlet {
 		boolean hasRows = false;
 		SimpleDateFormat fmt = new SimpleDateFormat("MMM dd, yyyy");
 
-		String sql = "SELECT type, message, created_at FROM reminders ORDER BY id DESC";
+		String sql = "SELECT type, message, created_at FROM reminders WHERE user_id IS NULL ORDER BY id DESC";
 		try (Connection con = DBConnection.getConnection();
 			 PreparedStatement ps = con.prepareStatement(sql);
 			 ResultSet rs = ps.executeQuery()) {

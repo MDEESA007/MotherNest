@@ -131,6 +131,9 @@ if (msg === "invalid") {
 } else if (msg === "session_required") {
     box.innerText = "Please log in as admin to access this page.";
     box.style.display = "block";
+} else if (msg === "forbidden") {
+    box.innerText = "Admin authorization required. Normal users cannot access admin pages.";
+    box.style.display = "block";
 } else if (msg === "error") {
     box.innerText = "Database connection error. Please try again.";
     box.style.display = "block";

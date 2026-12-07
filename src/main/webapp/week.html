@@ -125,6 +125,7 @@ h2{
     <div class="update-row">
         <span style="color:#555;font-size:14px;font-weight:600;">Update your current week:</span>
         <form action="UpdateWeekServlet" method="post">
+            <input type="hidden" name="csrfToken" id="csrfTokenField">
             <input type="hidden" name="username" id="usernameField">
             <input type="number" name="pregnancy_week" id="weekInput" min="1" max="40" required>
             <button type="submit" class="btn-save">Update</button>
@@ -220,6 +221,9 @@ fetch("SessionInfoServlet")
         }
         username = data.username;
         document.getElementById("usernameField").value = username;
+        if (data.csrfToken) {
+            document.getElementById("csrfTokenField").value = data.csrfToken;
+        }
         if (isNaN(week)) {
             week = data.pregnancyWeek;
         }

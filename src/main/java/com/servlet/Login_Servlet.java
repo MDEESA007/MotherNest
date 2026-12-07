@@ -22,43 +22,76 @@ public class Login_Servlet extends HttpServlet {
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		request.setCharacterEncoding("UTF-8");
+		ServletUtils.applyNoCacheHeaders(response);
+
 		String username = ServletUtils.trim(request.getParameter("username"));
-		String pass = ServletUtils.trim(request.getParameter("password"));
+		String pass = request.getParameter("password");
 
 		if (ServletUtils.isBlank(username) || ServletUtils.isBlank(pass)) {
 			response.sendRedirect("login.html?msg=invalid");
 			return;
 		}
 
-		String query = "SELECT id, full_name, username, pregnancy_week FROM users WHERE username=? AND password=?";
+		String query = "SELECT id, full_name, username, password, pregnancy_week, role FROM users WHERE username=?";
 		try (Connection con = DBConnection.getConnection();
 			 PreparedStatement ps = con.prepareStatement(query)) {
 
 			ps.setString(1, username);
-			ps.setString(2, pass);
 
 			try (ResultSet rs = ps.executeQuery()) {
 				if (rs.next()) {
+					int userId = rs.getInt("id");
 					String fullName = rs.getString("full_name");
 					String dbUsername = rs.getString("username");
+					String storedPassword = rs.getString("password");
 					int week = rs.getInt("pregnancy_week");
+					String dbRole = rs.getString("role");
 
+					if (!PasswordUtils.verifyPassword(pass, storedPassword)) {
+						response.sendRedirect("login.html?msg=invalid");
+						return;
+					}
+
+					// Safely migrate legacy plain-text password to BCrypt hash if encountered
+					if (!PasswordUtils.isBcryptHash(storedPassword)) {
+						String upgradedHash = PasswordUtils.hashPassword(pass);
+						try (PreparedStatement up = con.prepareStatement("UPDATE users SET password=? WHERE id=?")) {
+							up.setString(1, upgradedHash);
+							up.setInt(2, userId);
+							up.executeUpdate();
+						}
+					}
+
+					// Do not allow privilege escalation via user login
+					String effectiveRole = ServletUtils.ROLE_USER;
+					if (ServletUtils.ROLE_ADMIN.equalsIgnoreCase(dbRole)) {
+						response.sendRedirect("admin_login.html?msg=session_required");
+						return;
+					}
+
+					// Prevent session fixation by invalidating any prior session before creating a new one
+					HttpSession oldSession = request.getSession(false);
+					if (oldSession != null) {
+						oldSession.invalidate();
+					}
 					HttpSession session = request.getSession(true);
+					session.setAttribute("userId", userId);
 					session.setAttribute("username", dbUsername);
 					session.setAttribute("fullName", fullName);
 					session.setAttribute("pregnancyWeek", week);
+					session.setAttribute("role", effectiveRole);
 					session.removeAttribute("isAdmin");
+					session.removeAttribute("adminUsername");
+					ServletUtils.getOrCreateCsrfToken(session);
+					ServletUtils.writeSessionCookie(request, response, session.getId(), -1);
 
-					response.sendRedirect(
-						"user_dashboard.html?name=" + ServletUtils.urlEncode(fullName)
-						+ "&username=" + ServletUtils.urlEncode(dbUsername)
-					);
+					response.sendRedirect("user_dashboard.html");
 				} else {
 					response.sendRedirect("login.html?msg=invalid");
 				}
 			}
 		} catch (Exception ex) {
-			ex.printStackTrace();
+			System.err.println("[Login_Servlet] Login error: " + ex.getClass().getSimpleName());
 			response.sendRedirect("login.html?msg=error");
 		}
 	}

@@ -25,12 +25,16 @@ public class Register_Servlet extends HttpServlet {
 		String fullName = ServletUtils.trim(request.getParameter("full_name"));
 		String ageStr = ServletUtils.trim(request.getParameter("age"));
 		String username = ServletUtils.trim(request.getParameter("username"));
-		String password = ServletUtils.trim(request.getParameter("password"));
+		String password = request.getParameter("password");
 		String pregnancyWeekStr = ServletUtils.trim(request.getParameter("pregnancy_week"));
 
-		if (ServletUtils.isBlank(fullName) || ServletUtils.isBlank(username) || ServletUtils.isBlank(password)
-				|| password.length() < 4) {
+		if (ServletUtils.isBlank(fullName) || ServletUtils.isBlank(username) || !username.matches("^[A-Za-z0-9_.-]{3,50}$")) {
 			response.sendRedirect("register.html?msg=invalid");
+			return;
+		}
+
+		if (!PasswordUtils.isValidNewPassword(password)) {
+			response.sendRedirect("register.html?msg=weak_password");
 			return;
 		}
 
@@ -43,6 +47,8 @@ public class Register_Servlet extends HttpServlet {
 				return;
 			}
 
+			String hashedPassword = PasswordUtils.hashPassword(password);
+
 			try (Connection conn = DBConnection.getConnection()) {
 				try (PreparedStatement check = conn.prepareStatement("SELECT id FROM users WHERE username=?")) {
 					check.setString(1, username);
@@ -54,12 +60,13 @@ public class Register_Servlet extends HttpServlet {
 					}
 				}
 
-				String sql = "INSERT INTO users (full_name, age, username, password, pregnancy_week) VALUES (?, ?, ?, ?, ?)";
+				// Always enforce role = 'USER' server-side; ignore any client-supplied role
+				String sql = "INSERT INTO users (full_name, age, username, password, pregnancy_week, role) VALUES (?, ?, ?, ?, ?, 'USER')";
 				try (PreparedStatement stmt = conn.prepareStatement(sql)) {
 					stmt.setString(1, fullName);
 					stmt.setInt(2, age);
 					stmt.setString(3, username);
-					stmt.setString(4, password);
+					stmt.setString(4, hashedPassword);
 					stmt.setInt(5, pregnancyWeek);
 
 					int rows = stmt.executeUpdate();
@@ -73,7 +80,7 @@ public class Register_Servlet extends HttpServlet {
 		} catch (NumberFormatException e) {
 			response.sendRedirect("register.html?msg=invalid");
 		} catch (Exception e) {
-			e.printStackTrace();
+			System.err.println("[Register_Servlet] Registration failed: " + e.getClass().getSimpleName());
 			response.sendRedirect("register.html?msg=error");
 		}
 	}

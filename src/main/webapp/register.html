@@ -137,7 +137,7 @@ body{
 
     <div id="msgBox" class="alert-msg"></div>
 
-    <form action="Register_Servlet" method="post">
+    <form id="registerForm" action="Register_Servlet" method="post">
         <div class="input-group">
             <label><i class="fa fa-user"></i>Full Name</label>
             <input type="text" name="full_name" placeholder="Enter your full name" required>
@@ -150,12 +150,12 @@ body{
 
         <div class="input-group">
             <label><i class="fa fa-id-badge"></i>Username</label>
-            <input type="text" name="username" placeholder="Choose a username" required>
+            <input type="text" name="username" placeholder="Letters, numbers, _ . - (3-50 chars)" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" required>
         </div>
 
         <div class="input-group">
             <label><i class="fa fa-lock"></i>Password</label>
-            <input type="password" name="password" placeholder="Create a password" minlength="4" required>
+            <input type="password" id="passwordInput" name="password" placeholder="Min 8 chars (letters & numbers)" minlength="8" maxlength="72" required>
         </div>
 
         <div class="input-group">
@@ -182,16 +182,31 @@ const box = document.getElementById("msgBox");
 if (msg === "exists") {
     box.innerText = "That username is already taken. Please choose another.";
     box.style.display = "block";
+} else if (msg === "weak_password") {
+    box.innerText = "Password must be 8 to 72 characters and include at least one letter and one number.";
+    box.style.display = "block";
 } else if (msg === "range") {
     box.innerText = "Age must be between 15 and 65, and Pregnancy Week between 1 and 40.";
     box.style.display = "block";
 } else if (msg === "invalid") {
-    box.innerText = "Please fill in all fields with valid details.";
+    box.innerText = "Please fill in all fields with valid details (username: 3-50 valid characters).";
     box.style.display = "block";
 } else if (msg === "error") {
     box.innerText = "Unable to complete registration. Please try again.";
     box.style.display = "block";
 }
+
+document.getElementById("registerForm").addEventListener("submit", function (e) {
+    const pwd = document.getElementById("passwordInput").value;
+    const hasLetter = /[A-Za-z]/.test(pwd);
+    const hasDigit = /[0-9]/.test(pwd);
+    const byteLen = new TextEncoder().encode(pwd).length;
+    if (pwd.length < 8 || byteLen > 72 || !hasLetter || !hasDigit) {
+        e.preventDefault();
+        box.innerText = "Password must be 8 to 72 characters and include at least one letter and one number.";
+        box.style.display = "block";
+    }
+});
 </script>
 </body>
 </html>

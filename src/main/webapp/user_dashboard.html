@@ -191,6 +191,255 @@ header h3{
     font-weight:600;
     cursor:pointer;
 }
+.reminder-toast{
+    display:none;
+    background:#fff3e0;
+    color:#e65100;
+    border:1px solid #ffcc80;
+    border-left:5px solid #ef6c00;
+    padding:14px 18px;
+    border-radius:12px;
+    margin-bottom:20px;
+    font-size:14px;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    box-shadow:0 8px 20px rgba(239,108,0,0.12);
+}
+.reminder-toast.urgent{
+    background:#ffebee;
+    color:#b71c1c;
+    border-color:#ef9a9a;
+    border-left-color:#d32f2f;
+}
+.toast-close{
+    background:none;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+    color:inherit;
+    padding:0 4px;
+}
+.reminders-panel{
+    margin-top:28px;
+    background:#fff;
+    padding:24px;
+    border-radius:18px;
+    box-shadow:0 10px 28px rgba(233,30,99,0.12);
+}
+.reminders-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:16px;
+}
+.reminders-header h4{
+    color:#e91e63;
+    font-size:18px;
+}
+.summary-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.pill{
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+.pill-upcoming{background:#e3f2fd;color:#1565c0;}
+.pill-overdue{background:#ffebee;color:#c62828;}
+.pill-completed{background:#e8f5e9;color:#2e7d32;}
+.reminder-form{
+    background:#fff8fa;
+    border:1px solid #f8bbd0;
+    padding:16px;
+    border-radius:14px;
+    margin-bottom:20px;
+}
+.reminder-form-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:12px;
+    margin-bottom:12px;
+}
+.reminder-form label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:#555;
+    margin-bottom:5px;
+}
+.reminder-form input,
+.reminder-form textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    font-size:13.5px;
+    outline:none;
+}
+.reminder-form input:focus,
+.reminder-form textarea:focus{
+    border-color:#e91e63;
+}
+.reminder-form textarea{
+    resize:vertical;
+    min-height:66px;
+}
+.reminder-form-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+}
+.btn-primary{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(to right,#ff6fa1,#e91e63);
+    color:#fff;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+}
+.btn-secondary{
+    padding:9px 18px;
+    border:1px solid #ccc;
+    border-radius:25px;
+    background:#fff;
+    color:#555;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+.reminder-msg{
+    display:none;
+    padding:9px 12px;
+    border-radius:10px;
+    font-size:13px;
+    margin-bottom:12px;
+}
+.reminder-msg.error{background:#ffebee;color:#c62828;border:1px solid #ffcdd2;}
+.reminder-msg.success{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9;}
+.reminder-list{
+    display:grid;
+    gap:12px;
+}
+.reminder-item{
+    border:1px solid #f0e0e6;
+    border-left:5px solid #1e88e5;
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:12px;
+    background:#fff;
+}
+.reminder-item.state-UPCOMING{
+    border-left-color:#e91e63;
+    background:#fffafd;
+}
+.reminder-item.state-OVERDUE{
+    border-left-color:#d32f2f;
+    background:#fff5f5;
+}
+.reminder-item.state-COMPLETED{
+    border-left-color:#2e7d32;
+    background:#f7fbf7;
+    opacity:0.86;
+}
+.reminder-item.state-COMPLETED .rem-title{
+    text-decoration:line-through;
+    color:#555;
+}
+.rem-title{
+    font-size:15px;
+    font-weight:700;
+    color:#333;
+    margin-bottom:4px;
+}
+.rem-desc{
+    font-size:13.5px;
+    color:#555;
+    margin-bottom:6px;
+    line-height:1.45;
+}
+.rem-meta{
+    font-size:12.5px;
+    color:#777;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.rem-badge{
+    padding:2px 9px;
+    border-radius:12px;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+}
+.badge-UPCOMING{background:#fce4ec;color:#c2185b;}
+.badge-OVERDUE{background:#ffcdd2;color:#b71c1c;}
+.badge-COMPLETED{background:#c8e6c9;color:#1b5e20;}
+.badge-TODAY{background:#ffe082;color:#795548;}
+.rem-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+}
+.rem-btn{
+    padding:6px 11px;
+    border-radius:18px;
+    border:1px solid #ddd;
+    background:#fff;
+    color:#444;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+.rem-btn:hover{background:#fde4ec;border-color:#e91e63;color:#e91e63;}
+.rem-btn.del:hover{background:#ffebee;border-color:#d32f2f;color:#d32f2f;}
+.empty-rem{
+    text-align:center;
+    padding:22px;
+    color:#777;
+    font-size:14px;
+    background:#fafafa;
+    border-radius:12px;
+}
+.modal-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    justify-content:center;
+    align-items:center;
+    padding:16px;
+    z-index:1000;
+}
+.modal-card{
+    background:#fff;
+    width:100%;
+    max-width:400px;
+    padding:26px;
+    border-radius:18px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.25);
+}
+.modal-card h4{color:#e91e63;margin-bottom:14px;}
+.modal-card .form-field{margin-bottom:12px;}
+.modal-card label{display:block;font-size:12.5px;font-weight:600;color:#555;margin-bottom:4px;}
+.modal-card input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:13.5px;}
+@media(max-width:680px){
+    .reminder-form-grid{grid-template-columns:1fr;}
+}
 @media(max-width:820px){
     body{
         flex-direction:column;
@@ -233,7 +482,9 @@ header h3{
         <li><a onclick="openSymptomTracker()"><i class="fa fa-notes-medical"></i> Symptoms Tracker</a></li>
         <li><a onclick="openAIAnalysis()"><i class="fa-solid fa-brain"></i> AI Health Analysis</a></li>
         <li><a onclick="openWellness()"><i class="fa fa-spa"></i> Wellness Guidance</a></li>
-        <li><a onclick="openReminders()"><i class="fa fa-bell"></i> Reminders</a></li>
+        <li><a onclick="openReminders()"><i class="fa fa-bell"></i> Health Reminders</a></li>
+        <li><a href="#myRemindersSection"><i class="fa fa-calendar-check"></i> My Reminders</a></li>
+        <li><a onclick="openPasswordModal()"><i class="fa fa-key"></i> Change Password</a></li>
         <li><a href="LogoutServlet"><i class="fa fa-right-from-bracket"></i> Logout</a></li>
     </ul>
 </div>
@@ -245,6 +496,10 @@ header h3{
     </header>
 
     <section class="dashboard">
+        <div id="reminderToast" class="reminder-toast">
+            <span id="reminderToastText"></span>
+            <button class="toast-close" onclick="dismissToast()" title="Dismiss">&times;</button>
+        </div>
         <div id="statusBanner" class="banner"></div>
 
         <div class="user-info">
@@ -292,18 +547,92 @@ header h3{
                 <p>Keep your current week up to date for accurate baby milestones & wellness tips</p>
             </div>
             <form action="UpdateWeekServlet" method="post">
+                <input type="hidden" name="csrfToken" id="weekCsrfField">
                 <input type="hidden" name="username" id="weekUsernameField">
                 <input type="number" name="pregnancy_week" id="weekInput" min="1" max="40" required>
                 <button type="submit">Save Week</button>
             </form>
         </div>
+
+        <div class="reminders-panel" id="myRemindersSection">
+            <div class="reminders-header">
+                <h4><i class="fa fa-calendar-check"></i> My Pregnancy Reminders</h4>
+                <div class="summary-pills">
+                    <span class="pill pill-upcoming" id="cntUpcoming">Upcoming: 0</span>
+                    <span class="pill pill-overdue" id="cntOverdue">Overdue: 0</span>
+                    <span class="pill pill-completed" id="cntCompleted">Completed: 0</span>
+                </div>
+            </div>
+
+            <div id="reminderMsg" class="reminder-msg"></div>
+
+            <form id="reminderForm" class="reminder-form">
+                <input type="hidden" id="remId">
+                <div class="reminder-form-grid">
+                    <div>
+                        <label for="remTitle">Reminder Title *</label>
+                        <input type="text" id="remTitle" maxlength="150" placeholder="e.g., Prenatal Checkup, Folic Acid, Ultrasound" required>
+                    </div>
+                    <div>
+                        <label for="remDate">Reminder Date *</label>
+                        <input type="date" id="remDate" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="remDesc">Description (optional)</label>
+                    <textarea id="remDesc" maxlength="1000" placeholder="Add notes, clinic name, dosage, or instructions..."></textarea>
+                </div>
+                <div id="dateHint" style="font-size:12px;color:#e65100;margin-top:6px;display:none;">
+                    Note: This date is in the past and will be highlighted as Overdue.
+                </div>
+                <div class="reminder-form-actions">
+                    <button type="submit" class="btn-primary" id="remSubmitBtn">
+                        <i class="fa fa-plus"></i> Add Reminder
+                    </button>
+                    <button type="button" class="btn-secondary" id="remCancelBtn" style="display:none;" onclick="resetReminderForm()">
+                        Cancel Edit
+                    </button>
+                </div>
+            </form>
+
+            <div class="reminder-list" id="reminderList">
+                <div class="empty-rem">Loading your reminders...</div>
+            </div>
+        </div>
     </section>
 </div>
 
+<div class="modal-backdrop" id="passwordModal">
+    <div class="modal-card">
+        <h4><i class="fa fa-key"></i> Change Password</h4>
+        <div id="pwdMsg" class="reminder-msg"></div>
+        <form id="changePasswordForm">
+            <div class="form-field">
+                <label>Current Password</label>
+                <input type="password" id="curPwd" required>
+            </div>
+            <div class="form-field">
+                <label>New Password (8-72 chars, letter &amp; number)</label>
+                <input type="password" id="newPwd" minlength="8" maxlength="72" required>
+            </div>
+            <div class="form-field">
+                <label>Confirm New Password</label>
+                <input type="password" id="confPwd" minlength="8" maxlength="72" required>
+            </div>
+            <div class="reminder-form-actions">
+                <button type="submit" class="btn-primary">Update Password</button>
+                <button type="button" class="btn-secondary" onclick="closePasswordModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+let currentUsername = null;
+let currentName = null;
+let csrfToken = "";
+let toastDismissed = false;
 const params = new URLSearchParams(window.location.search);
-let currentUsername = params.get("username");
-let currentName = params.get("name");
 const msg = params.get("msg");
 
 const banner = document.getElementById("statusBanner");
@@ -326,9 +655,22 @@ window.addEventListener("pageshow", function (event) {
     }
 });
 
-const sessionUrl = "SessionInfoServlet";
+function initDateBounds() {
+    const now = new Date();
+    const min = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().slice(0, 10);
+    const max = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate()).toISOString().slice(0, 10);
+    const dateInput = document.getElementById("remDate");
+    dateInput.min = min;
+    dateInput.max = max;
+}
+initDateBounds();
 
-fetch(sessionUrl)
+document.getElementById("remDate").addEventListener("change", function () {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("dateHint").style.display = (this.value && this.value < todayStr) ? "block" : "none";
+});
+
+fetch("SessionInfoServlet")
     .then(res => res.json())
     .then(data => {
         if (!data.loggedIn) {
@@ -337,19 +679,338 @@ fetch(sessionUrl)
         }
         currentUsername = data.username;
         currentName = data.fullName || data.username;
+        csrfToken = data.csrfToken || "";
         document.getElementById("displayName").innerText = currentName;
         document.getElementById("weekBadge").innerText = "Week " + data.pregnancyWeek + " of 40";
         document.getElementById("weekUsernameField").value = currentUsername;
+        document.getElementById("weekCsrfField").value = csrfToken;
         document.getElementById("weekInput").value = data.pregnancyWeek;
+
+        loadReminders();
+        setInterval(loadReminders, 60000);
     })
     .catch(() => {
-        if (currentUsername) {
-            document.getElementById("displayName").innerText = currentName || currentUsername;
-            document.getElementById("weekUsernameField").value = currentUsername;
-        } else {
-            window.location.href = "login.html?msg=session_required";
-        }
+        window.location.href = "login.html?msg=session_required";
     });
+
+function showReminderMsg(text, isError) {
+    const box = document.getElementById("reminderMsg");
+    box.className = "reminder-msg " + (isError ? "error" : "success");
+    box.textContent = text;
+    box.style.display = "block";
+}
+
+function dismissToast() {
+    toastDismissed = true;
+    document.getElementById("reminderToast").style.display = "none";
+}
+
+function showInAppNotifications(reminders) {
+    if (toastDismissed) return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const tom = new Date();
+    tom.setDate(tom.getDate() + 1);
+    const tomorrowStr = tom.toISOString().slice(0, 10);
+
+    const overdue = reminders.filter(r => r.state === "OVERDUE");
+    const dueToday = reminders.filter(r => r.state === "UPCOMING" && r.reminderDate === todayStr);
+    const dueTomorrow = reminders.filter(r => r.state === "UPCOMING" && r.reminderDate === tomorrowStr);
+
+    const toast = document.getElementById("reminderToast");
+    const textEl = document.getElementById("reminderToastText");
+
+    if (overdue.length === 0 && dueToday.length === 0 && dueTomorrow.length === 0) {
+        toast.style.display = "none";
+        return;
+    }
+
+    const parts = [];
+    if (overdue.length > 0) {
+        parts.push(overdue.length + " overdue (" + overdue.map(r => r.title).slice(0, 2).join(", ") + ")");
+    }
+    if (dueToday.length > 0) {
+        parts.push(dueToday.length + " due today (" + dueToday.map(r => r.title).slice(0, 2).join(", ") + ")");
+    }
+    if (dueTomorrow.length > 0) {
+        parts.push(dueTomorrow.length + " due tomorrow");
+    }
+
+    toast.className = "reminder-toast" + (overdue.length > 0 ? " urgent" : "");
+    textEl.textContent = "Reminder Alert: You have " + parts.join(" and ") + ".";
+    toast.style.display = "flex";
+}
+
+function loadReminders() {
+    fetch("ReminderServlet")
+        .then(res => {
+            if (res.status === 401) {
+                window.location.href = "login.html?msg=session_required";
+                return [];
+            }
+            return res.json();
+        })
+        .then(rows => {
+            if (!Array.isArray(rows)) return;
+            renderReminders(rows);
+            showInAppNotifications(rows);
+        })
+        .catch(() => {});
+}
+
+function renderReminders(rows) {
+    const list = document.getElementById("reminderList");
+    list.innerHTML = "";
+
+    let upcomingCount = 0, overdueCount = 0, completedCount = 0;
+    rows.forEach(r => {
+        if (r.state === "COMPLETED") completedCount++;
+        else if (r.state === "OVERDUE") overdueCount++;
+        else upcomingCount++;
+    });
+
+    document.getElementById("cntUpcoming").textContent = "Upcoming: " + upcomingCount;
+    document.getElementById("cntOverdue").textContent = "Overdue: " + overdueCount;
+    document.getElementById("cntCompleted").textContent = "Completed: " + completedCount;
+
+    if (rows.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-rem";
+        empty.textContent = "No reminders yet. Create your first pregnancy checkup, vitamin, or milestone reminder above!";
+        list.appendChild(empty);
+        return;
+    }
+
+    rows.forEach(r => {
+        const item = document.createElement("div");
+        item.className = "reminder-item state-" + r.state;
+
+        const left = document.createElement("div");
+        left.style.flex = "1";
+
+        const title = document.createElement("div");
+        title.className = "rem-title";
+        title.textContent = r.title;
+        left.appendChild(title);
+
+        if (r.description) {
+            const desc = document.createElement("div");
+            desc.className = "rem-desc";
+            desc.textContent = r.description;
+            left.appendChild(desc);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "rem-meta";
+
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = "Date: " + r.reminderDate;
+        meta.appendChild(dateSpan);
+
+        const badge = document.createElement("span");
+        badge.className = "rem-badge badge-" + r.state;
+        badge.textContent = r.state;
+        meta.appendChild(badge);
+
+        if (r.dueToday && r.state === "UPCOMING") {
+            const todayBadge = document.createElement("span");
+            todayBadge.className = "rem-badge badge-TODAY";
+            todayBadge.textContent = "DUE TODAY";
+            meta.appendChild(todayBadge);
+        }
+
+        left.appendChild(meta);
+        item.appendChild(left);
+
+        const actions = document.createElement("div");
+        actions.className = "rem-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "rem-btn";
+        toggleBtn.textContent = r.status === "COMPLETED" ? "Reopen" : "Complete";
+        toggleBtn.onclick = () => toggleReminder(r.id);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "rem-btn";
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => startEditReminder(r);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "rem-btn del";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => deleteReminder(r.id);
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        item.appendChild(actions);
+
+        list.appendChild(item);
+    });
+}
+
+function isValidDateString(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+    const parts = dateStr.split("-").map(Number);
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    if (d.getUTCFullYear() !== parts[0] || d.getUTCMonth() + 1 !== parts[1] || d.getUTCDate() !== parts[2]) {
+        return false;
+    }
+    const min = document.getElementById("remDate").min;
+    const max = document.getElementById("remDate").max;
+    return (!min || dateStr >= min) && (!max || dateStr <= max);
+}
+
+document.getElementById("reminderForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const id = document.getElementById("remId").value.trim();
+    const title = document.getElementById("remTitle").value.trim();
+    const reminderDate = document.getElementById("remDate").value.trim();
+    const description = document.getElementById("remDesc").value.trim();
+
+    if (!title) {
+        showReminderMsg("Please enter a reminder title.", true);
+        return;
+    }
+    if (!isValidDateString(reminderDate)) {
+        showReminderMsg("Please enter a valid reminder date within 1 year past to 2 years future.", true);
+        return;
+    }
+
+    const body = new URLSearchParams();
+    body.set("action", id ? "update" : "create");
+    if (id) body.set("id", id);
+    body.set("title", title);
+    body.set("description", description);
+    body.set("reminderDate", reminderDate);
+
+    fetch("ReminderServlet", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRF-Token": csrfToken
+        },
+        body: body.toString()
+    })
+        .then(res => res.json().then(d => ({ok: res.ok, data: d})))
+        .then(({ok, data}) => {
+            if (!ok) {
+                showReminderMsg(data.error || "Could not save reminder.", true);
+                return;
+            }
+            showReminderMsg(id ? "Reminder updated!" : "Reminder added!", false);
+            resetReminderForm();
+            toastDismissed = false;
+            loadReminders();
+        })
+        .catch(() => showReminderMsg("Network error saving reminder.", true));
+});
+
+function startEditReminder(r) {
+    document.getElementById("remId").value = r.id;
+    document.getElementById("remTitle").value = r.title;
+    document.getElementById("remDate").value = r.reminderDate;
+    document.getElementById("remDesc").value = r.description || "";
+    document.getElementById("remSubmitBtn").innerHTML = "<i class='fa fa-save'></i> Save Changes";
+    document.getElementById("remCancelBtn").style.display = "inline-block";
+    document.getElementById("myRemindersSection").scrollIntoView({behavior: "smooth"});
+}
+
+function resetReminderForm() {
+    document.getElementById("remId").value = "";
+    document.getElementById("reminderForm").reset();
+    document.getElementById("dateHint").style.display = "none";
+    document.getElementById("remSubmitBtn").innerHTML = "<i class='fa fa-plus'></i> Add Reminder";
+    document.getElementById("remCancelBtn").style.display = "none";
+}
+
+function toggleReminder(id) {
+    const body = new URLSearchParams({action: "toggle", id: String(id)});
+    fetch("ReminderServlet", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": csrfToken},
+        body: body.toString()
+    })
+        .then(res => res.json())
+        .then(() => {
+            toastDismissed = false;
+            loadReminders();
+        })
+        .catch(() => {});
+}
+
+function deleteReminder(id) {
+    if (!confirm("Delete this reminder?")) return;
+    const body = new URLSearchParams({action: "delete", id: String(id)});
+    fetch("ReminderServlet", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": csrfToken},
+        body: body.toString()
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                showReminderMsg(data.error, true);
+                return;
+            }
+            showReminderMsg("Reminder deleted.", false);
+            loadReminders();
+        })
+        .catch(() => showReminderMsg("Could not delete reminder.", true));
+}
+
+function openPasswordModal() {
+    document.getElementById("pwdMsg").style.display = "none";
+    document.getElementById("changePasswordForm").reset();
+    document.getElementById("passwordModal").style.display = "flex";
+}
+function closePasswordModal() {
+    document.getElementById("passwordModal").style.display = "none";
+}
+
+document.getElementById("changePasswordForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const curPwd = document.getElementById("curPwd").value;
+    const newPwd = document.getElementById("newPwd").value;
+    const confPwd = document.getElementById("confPwd").value;
+    const pwdBox = document.getElementById("pwdMsg");
+
+    if (newPwd !== confPwd) {
+        pwdBox.className = "reminder-msg error";
+        pwdBox.textContent = "New password and confirmation do not match.";
+        pwdBox.style.display = "block";
+        return;
+    }
+    if (newPwd.length < 8 || !/[A-Za-z]/.test(newPwd) || !/[0-9]/.test(newPwd)) {
+        pwdBox.className = "reminder-msg error";
+        pwdBox.textContent = "Password must be 8-72 chars with at least one letter and one number.";
+        pwdBox.style.display = "block";
+        return;
+    }
+
+    const body = new URLSearchParams({currentPassword: curPwd, newPassword: newPwd, confirmPassword: confPwd});
+    fetch("ChangePasswordServlet", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": csrfToken},
+        body: body.toString()
+    })
+        .then(res => res.json().then(d => ({ok: res.ok, data: d})))
+        .then(({ok, data}) => {
+            pwdBox.className = "reminder-msg " + (ok ? "success" : "error");
+            pwdBox.textContent = ok ? (data.message || "Password updated!") : (data.error || "Failed to update password.");
+            pwdBox.style.display = "block";
+            if (ok) {
+                document.getElementById("changePasswordForm").reset();
+            }
+        })
+        .catch(() => {
+            pwdBox.className = "reminder-msg error";
+            pwdBox.textContent = "Network error updating password.";
+            pwdBox.style.display = "block";
+        });
+});
 
 function requireUser() {
     if (!currentUsername) {
@@ -360,32 +1021,32 @@ function requireUser() {
 }
 function goHome() {
     if (requireUser()) {
-        window.location.href = "user_dashboard.html?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "user_dashboard.html";
     }
 }
 function openWeekTracker() {
     if (requireUser()) {
-        window.location.href = "PregnancyWeekServlet?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "PregnancyWeekServlet";
     }
 }
 function openSymptomTracker() {
     if (requireUser()) {
-        window.location.href = "symptom.html?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "symptom.html";
     }
 }
 function openAIAnalysis() {
     if (requireUser()) {
-        window.location.href = "AIAnalysisServlet?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "AIAnalysisServlet";
     }
 }
 function openWellness() {
     if (requireUser()) {
-        window.location.href = "user_wellness.html?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "user_wellness.html";
     }
 }
 function openReminders() {
     if (requireUser()) {
-        window.location.href = "UserViewReminderServlet?username=" + encodeURIComponent(currentUsername);
+        window.location.href = "UserViewReminderServlet";
     }
 }
 </script>
