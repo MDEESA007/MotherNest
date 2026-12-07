@@ -2,6 +2,10 @@ package com.servlet;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -14,6 +18,7 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 public class AuthFilter implements Filter {
 
@@ -80,11 +85,37 @@ public class AuthFilter implements Filter {
 		boolean isAdminRoute = ADMIN_PATHS.contains(path);
 		boolean isUserRoute = USER_PATHS.contains(path);
 		boolean isSharedAuthRoute = SHARED_AUTH_PATHS.contains(path);
+		boolean isAdmin = ServletUtils.isAdmin(req);
+		boolean isUser = ServletUtils.isUser(req);
+
+		if ((isAdminRoute || isUserRoute || isSharedAuthRoute) && (isAdmin || isUser)) {
+			try {
+				if ((isAdmin && !hasCurrentDatabaseRole(req, ServletUtils.ROLE_ADMIN))
+						|| (isUser && !hasCurrentDatabaseRole(req, ServletUtils.ROLE_USER))) {
+					HttpSession session = req.getSession(false);
+					if (session != null) {
+						session.invalidate();
+					}
+					isAdmin = false;
+					isUser = false;
+				}
+			} catch (SQLException e) {
+				System.err.println("[AuthFilter] Role verification failed: " + e.getClass().getSimpleName());
+				ServletUtils.applyNoCacheHeaders(res);
+				if (isApiRequest(req, path)) {
+					sendJsonError(res, HttpServletResponse.SC_SERVICE_UNAVAILABLE,
+							"Unable to verify authorization right now.");
+				} else {
+					res.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+				}
+				return;
+			}
+		}
 
 		if (isAdminRoute) {
 			ServletUtils.applyNoCacheHeaders(res);
-			if (!ServletUtils.isAdmin(req)) {
-				if (ServletUtils.isUser(req)) {
+			if (!isAdmin) {
+				if (isUser) {
 					sendForbidden(req, res, "Admin privileges are required to access this resource.", ctx + "/user_dashboard.html");
 				} else if (isApiRequest(req, path)) {
 					sendJsonError(res, HttpServletResponse.SC_UNAUTHORIZED, "Admin authentication required.");
@@ -95,9 +126,9 @@ public class AuthFilter implements Filter {
 			}
 		} else if (isUserRoute) {
 			ServletUtils.applyNoCacheHeaders(res);
-			if (!ServletUtils.isUser(req)) {
+			if (!isUser) {
 				if (isApiRequest(req, path)) {
-					int code = ServletUtils.isAdmin(req)
+					int code = isAdmin
 							? HttpServletResponse.SC_FORBIDDEN
 							: HttpServletResponse.SC_UNAUTHORIZED;
 					sendJsonError(res, code, "Mother authentication required.");
@@ -108,7 +139,7 @@ public class AuthFilter implements Filter {
 			}
 		} else if (isSharedAuthRoute) {
 			ServletUtils.applyNoCacheHeaders(res);
-			if (!ServletUtils.isUser(req) && !ServletUtils.isAdmin(req)) {
+			if (!isUser && !isAdmin) {
 				sendJsonError(res, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required.");
 				return;
 			}
@@ -132,6 +163,30 @@ public class AuthFilter implements Filter {
 		}
 
 		chain.doFilter(request, response);
+	}
+
+	private static boolean hasCurrentDatabaseRole(HttpServletRequest request, String expectedRole)
+			throws SQLException {
+		HttpSession session = request.getSession(false);
+		if (session == null) {
+			return false;
+		}
+
+		Object accountId = session.getAttribute(
+				ServletUtils.ROLE_ADMIN.equals(expectedRole) ? "adminId" : "userId");
+		if (!(accountId instanceof Integer) || ((Integer) accountId) <= 0) {
+			return false;
+		}
+
+		String table = ServletUtils.ROLE_ADMIN.equals(expectedRole) ? "admin" : "users";
+		try (Connection connection = DBConnection.getConnection();
+			 PreparedStatement statement = connection.prepareStatement(
+					 "SELECT role FROM " + table + " WHERE id=?")) {
+			statement.setInt(1, (Integer) accountId);
+			try (ResultSet result = statement.executeQuery()) {
+				return result.next() && expectedRole.equalsIgnoreCase(result.getString("role"));
+			}
+		}
 	}
 
 	@Override

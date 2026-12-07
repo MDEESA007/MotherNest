@@ -655,18 +655,25 @@ window.addEventListener("pageshow", function (event) {
     }
 });
 
+function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+}
+
 function initDateBounds() {
     const now = new Date();
-    const min = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().slice(0, 10);
-    const max = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate()).toISOString().slice(0, 10);
+    const min = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+    const max = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate());
     const dateInput = document.getElementById("remDate");
-    dateInput.min = min;
-    dateInput.max = max;
+    dateInput.min = formatLocalDate(min);
+    dateInput.max = formatLocalDate(max);
 }
 initDateBounds();
 
 document.getElementById("remDate").addEventListener("change", function () {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatLocalDate(new Date());
     document.getElementById("dateHint").style.display = (this.value && this.value < todayStr) ? "block" : "none";
 });
 
@@ -707,10 +714,10 @@ function dismissToast() {
 
 function showInAppNotifications(reminders) {
     if (toastDismissed) return;
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatLocalDate(new Date());
     const tom = new Date();
     tom.setDate(tom.getDate() + 1);
-    const tomorrowStr = tom.toISOString().slice(0, 10);
+    const tomorrowStr = formatLocalDate(tom);
 
     const overdue = reminders.filter(r => r.state === "OVERDUE");
     const dueToday = reminders.filter(r => r.state === "UPCOMING" && r.reminderDate === todayStr);
@@ -745,16 +752,17 @@ function loadReminders() {
         .then(res => {
             if (res.status === 401) {
                 window.location.href = "login.html?msg=session_required";
-                return [];
+                throw new Error("Authentication required.");
             }
+            if (!res.ok) throw new Error("Unable to load reminders.");
             return res.json();
         })
         .then(rows => {
-            if (!Array.isArray(rows)) return;
+            if (!Array.isArray(rows)) throw new Error("Unexpected reminder response.");
             renderReminders(rows);
             showInAppNotifications(rows);
         })
-        .catch(() => {});
+        .catch(() => showReminderMsg("Unable to load reminders right now. Please try again.", true));
 }
 
 function renderReminders(rows) {

@@ -25,6 +25,9 @@ public class Login_Servlet extends HttpServlet {
 		ServletUtils.applyNoCacheHeaders(response);
 
 		String username = ServletUtils.trim(request.getParameter("username"));
+		if (username.indexOf('@') >= 0) {
+			username = ServletUtils.normalizeEmail(username);
+		}
 		String pass = request.getParameter("password");
 
 		if (ServletUtils.isBlank(username) || ServletUtils.isBlank(pass)) {
@@ -55,10 +58,15 @@ public class Login_Servlet extends HttpServlet {
 					// Safely migrate legacy plain-text password to BCrypt hash if encountered
 					if (!PasswordUtils.isBcryptHash(storedPassword)) {
 						String upgradedHash = PasswordUtils.hashPassword(pass);
-						try (PreparedStatement up = con.prepareStatement("UPDATE users SET password=? WHERE id=?")) {
+						try (PreparedStatement up = con.prepareStatement(
+								"UPDATE users SET password=? WHERE id=? AND password=?")) {
 							up.setString(1, upgradedHash);
 							up.setInt(2, userId);
-							up.executeUpdate();
+							up.setString(3, storedPassword);
+							if (up.executeUpdate() != 1) {
+								response.sendRedirect("login.html?msg=invalid");
+								return;
+							}
 						}
 					}
 

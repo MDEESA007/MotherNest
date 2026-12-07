@@ -264,11 +264,12 @@ public class ReminderServlet extends HttpServlet {
 			return;
 		}
 
-		String status = "COMPLETED".equalsIgnoreCase(ServletUtils.trim(rawStatus)) ? "COMPLETED" : "PENDING";
+		String status = ServletUtils.isBlank(rawStatus) ? null
+				: ("COMPLETED".equalsIgnoreCase(ServletUtils.trim(rawStatus)) ? "COMPLETED" : "PENDING");
 		String storedMessage = description.isEmpty() ? title : description;
 
 		// Enforce strict ownership in SQL WHERE clause
-		String sql = "UPDATE reminders SET title=?, description=?, message=?, reminder_date=?, status=? "
+		String sql = "UPDATE reminders SET title=?, description=?, message=?, reminder_date=?, status=COALESCE(?, status) "
 				+ "WHERE id=? AND user_id=?";
 
 		try (Connection con = DBConnection.getConnection();

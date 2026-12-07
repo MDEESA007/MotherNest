@@ -54,10 +54,15 @@ public class AdminLoginServlet extends HttpServlet {
 					// Safely migrate legacy plain-text admin password to BCrypt hash if encountered
 					if (!PasswordUtils.isBcryptHash(storedPassword)) {
 						String upgradedHash = PasswordUtils.hashPassword(password);
-						try (PreparedStatement up = con.prepareStatement("UPDATE admin SET password=? WHERE id=?")) {
+						try (PreparedStatement up = con.prepareStatement(
+								"UPDATE admin SET password=? WHERE id=? AND password=?")) {
 							up.setString(1, upgradedHash);
 							up.setInt(2, adminId);
-							up.executeUpdate();
+							up.setString(3, storedPassword);
+							if (up.executeUpdate() != 1) {
+								response.sendRedirect("admin_login.html?msg=invalid");
+								return;
+							}
 						}
 					}
 

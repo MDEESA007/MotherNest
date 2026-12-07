@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Locale;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -26,6 +27,55 @@ public final class ServletUtils {
 
 	public static String trim(String value) {
 		return value == null ? "" : value.trim();
+	}
+
+	public static boolean isValidEmail(String email) {
+		if (email == null || email.length() > 254) {
+			return false;
+		}
+
+		int at = email.indexOf('@');
+		if (at < 1 || at != email.lastIndexOf('@') || at > 64 || at == email.length() - 1) {
+			return false;
+		}
+
+		String local = email.substring(0, at);
+		String domain = email.substring(at + 1);
+		if (local.startsWith(".") || local.endsWith(".") || local.contains("..")
+				|| domain.length() > 253) {
+			return false;
+		}
+
+		for (int i = 0; i < local.length(); i++) {
+			char c = local.charAt(i);
+			boolean allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+					|| (c >= '0' && c <= '9') || "!#$%&'*+-/=?^_`{|}~.".indexOf(c) >= 0;
+			if (!allowed) {
+				return false;
+			}
+		}
+
+		String[] labels = domain.split("\\.", -1);
+		if (labels.length < 2) {
+			return false;
+		}
+		for (String label : labels) {
+			if (label.isEmpty() || label.length() > 63 || label.startsWith("-") || label.endsWith("-")) {
+				return false;
+			}
+			for (int i = 0; i < label.length(); i++) {
+				char c = label.charAt(i);
+				if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+						|| (c >= '0' && c <= '9') || c == '-')) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	public static String normalizeEmail(String email) {
+		return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
 	}
 
 	public static String urlEncode(String value) {

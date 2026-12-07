@@ -149,8 +149,8 @@ body{
         </div>
 
         <div class="input-group">
-            <label><i class="fa fa-id-badge"></i>Username</label>
-            <input type="text" name="username" placeholder="Letters, numbers, _ . - (3-50 chars)" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" required>
+            <label><i class="fa fa-envelope"></i>Email Address</label>
+            <input type="email" name="username" id="emailInput" placeholder="you@example.com" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" required>
         </div>
 
         <div class="input-group">
@@ -180,7 +180,7 @@ const msg = params.get("msg");
 const box = document.getElementById("msgBox");
 
 if (msg === "exists") {
-    box.innerText = "That username is already taken. Please choose another.";
+    box.innerText = "An account with that email address already exists.";
     box.style.display = "block";
 } else if (msg === "weak_password") {
     box.innerText = "Password must be 8 to 72 characters and include at least one letter and one number.";
@@ -189,7 +189,7 @@ if (msg === "exists") {
     box.innerText = "Age must be between 15 and 65, and Pregnancy Week between 1 and 40.";
     box.style.display = "block";
 } else if (msg === "invalid") {
-    box.innerText = "Please fill in all fields with valid details (username: 3-50 valid characters).";
+    box.innerText = "Please enter a valid email address and complete all required fields.";
     box.style.display = "block";
 } else if (msg === "error") {
     box.innerText = "Unable to complete registration. Please try again.";
@@ -197,6 +197,8 @@ if (msg === "exists") {
 }
 
 document.getElementById("registerForm").addEventListener("submit", function (e) {
+    const emailInput = document.getElementById("emailInput");
+    emailInput.value = emailInput.value.trim().toLowerCase();
     const pwd = document.getElementById("passwordInput").value;
     const hasLetter = /[A-Za-z]/.test(pwd);
     const hasDigit = /[0-9]/.test(pwd);

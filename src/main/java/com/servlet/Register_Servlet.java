@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -24,11 +25,11 @@ public class Register_Servlet extends HttpServlet {
 
 		String fullName = ServletUtils.trim(request.getParameter("full_name"));
 		String ageStr = ServletUtils.trim(request.getParameter("age"));
-		String username = ServletUtils.trim(request.getParameter("username"));
+		String username = ServletUtils.normalizeEmail(request.getParameter("username"));
 		String password = request.getParameter("password");
 		String pregnancyWeekStr = ServletUtils.trim(request.getParameter("pregnancy_week"));
 
-		if (ServletUtils.isBlank(fullName) || ServletUtils.isBlank(username) || !username.matches("^[A-Za-z0-9_.-]{3,50}$")) {
+		if (ServletUtils.isBlank(fullName) || !ServletUtils.isValidEmail(username)) {
 			response.sendRedirect("register.html?msg=invalid");
 			return;
 		}
@@ -50,7 +51,7 @@ public class Register_Servlet extends HttpServlet {
 			String hashedPassword = PasswordUtils.hashPassword(password);
 
 			try (Connection conn = DBConnection.getConnection()) {
-				try (PreparedStatement check = conn.prepareStatement("SELECT id FROM users WHERE username=?")) {
+				try (PreparedStatement check = conn.prepareStatement("SELECT id FROM users WHERE LOWER(username)=?")) {
 					check.setString(1, username);
 					try (ResultSet rs = check.executeQuery()) {
 						if (rs.next()) {
@@ -60,7 +61,6 @@ public class Register_Servlet extends HttpServlet {
 					}
 				}
 
-				// Always enforce role = 'USER' server-side; ignore any client-supplied role
 				String sql = "INSERT INTO users (full_name, age, username, password, pregnancy_week, role) VALUES (?, ?, ?, ?, ?, 'USER')";
 				try (PreparedStatement stmt = conn.prepareStatement(sql)) {
 					stmt.setString(1, fullName);
@@ -69,11 +69,19 @@ public class Register_Servlet extends HttpServlet {
 					stmt.setString(4, hashedPassword);
 					stmt.setInt(5, pregnancyWeek);
 
-					int rows = stmt.executeUpdate();
-					if (rows > 0) {
-						response.sendRedirect("login.html?msg=registered");
-					} else {
-						response.sendRedirect("register.html?msg=error");
+					try {
+						int rows = stmt.executeUpdate();
+						if (rows > 0) {
+							response.sendRedirect("login.html?msg=registered");
+						} else {
+							response.sendRedirect("register.html?msg=error");
+						}
+					} catch (SQLException e) {
+						if ("23000".equals(e.getSQLState()) && e.getErrorCode() == 1062) {
+							response.sendRedirect("register.html?msg=exists");
+							return;
+						}
+						throw e;
 					}
 				}
 			}

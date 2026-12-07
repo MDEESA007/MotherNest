@@ -93,7 +93,7 @@ public class DBConnection {
 					"id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, " +
 					"full_name VARCHAR(100) NOT NULL, " +
 					"age INT NOT NULL, " +
-					"username VARCHAR(50) NOT NULL UNIQUE, " +
+					"username VARCHAR(254) NOT NULL UNIQUE, " +
 					"password VARCHAR(255) NOT NULL, " +
 					"pregnancy_week INT NOT NULL, " +
 					"role VARCHAR(20) NOT NULL DEFAULT 'USER', " +
@@ -154,6 +154,7 @@ public class DBConnection {
 				// Idempotent schema upgrades for existing databases (preserves all records)
 				addColumnIfMissing(con, "users", "role",
 						"ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER' AFTER pregnancy_week");
+				ensureUsernameColumnLength(con);
 				addColumnIfMissing(con, "admin", "role",
 						"ALTER TABLE admin ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'ADMIN' AFTER password");
 				addColumnIfMissing(con, "reminders", "user_id",
@@ -172,10 +173,6 @@ public class DBConnection {
 						"ALTER TABLE reminders ADD INDEX idx_reminders_user_date (user_id, reminder_date)");
 				addForeignKeyIfMissing(con, "reminders", "fk_reminders_user",
 						"ALTER TABLE reminders ADD CONSTRAINT fk_reminders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE");
-
-				// Safely migrate any legacy plain-text passwords to BCrypt hashes in place
-				migratePlaintextPasswords(con, "users");
-				migratePlaintextPasswords(con, "admin");
 
 				// Bootstrap initial admin ONLY from environment variables (never hardcoded credentials)
 				bootstrapAdminFromEnv(con);
@@ -207,6 +204,22 @@ public class DBConnection {
 				}
 			}
 			schemaInitialized = true;
+		}
+	}
+
+	private static void ensureUsernameColumnLength(Connection con) throws SQLException {
+		String sql = "SELECT CHARACTER_MAXIMUM_LENGTH, COLLATION_NAME "
+				+ "FROM information_schema.COLUMNS "
+				+ "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='users' AND COLUMN_NAME='username'";
+		try (Statement query = con.createStatement();
+			 ResultSet rs = query.executeQuery(sql)) {
+			if (rs.next() && (rs.getInt("CHARACTER_MAXIMUM_LENGTH") < 254
+					|| !"utf8mb4_general_ci".equalsIgnoreCase(rs.getString("COLLATION_NAME")))) {
+				try (Statement st = con.createStatement()) {
+					st.executeUpdate("ALTER TABLE users MODIFY COLUMN username VARCHAR(254) "
+							+ "CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL");
+				}
+			}
 		}
 	}
 
@@ -247,24 +260,6 @@ public class DBConnection {
 					try (Statement st = con.createStatement()) {
 						st.executeUpdate(alterSql);
 					}
-				}
-			}
-		}
-	}
-
-	private static void migratePlaintextPasswords(Connection con, String table) throws SQLException {
-		String selectSql = "SELECT id, password FROM " + table;
-		String updateSql = "UPDATE " + table + " SET password = ? WHERE id = ?";
-		try (PreparedStatement selectPs = con.prepareStatement(selectSql);
-			 ResultSet rs = selectPs.executeQuery();
-			 PreparedStatement updatePs = con.prepareStatement(updateSql)) {
-			while (rs.next()) {
-				int id = rs.getInt("id");
-				String pwd = rs.getString("password");
-				if (pwd != null && !pwd.trim().isEmpty() && !PasswordUtils.isBcryptHash(pwd)) {
-					updatePs.setString(1, PasswordUtils.hashPassword(pwd));
-					updatePs.setInt(2, id);
-					updatePs.executeUpdate();
 				}
 			}
 		}

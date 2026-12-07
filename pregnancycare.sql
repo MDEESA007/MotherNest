@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `id` int NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,
   `age` int NOT NULL,
-  `username` varchar(50) NOT NULL,
+  `username` varchar(254) NOT NULL,
   `password` varchar(255) NOT NULL,
   `pregnancy_week` int NOT NULL,
   `role` varchar(20) NOT NULL DEFAULT 'USER',
@@ -86,6 +86,16 @@ CREATE TABLE IF NOT EXISTS `reminders` (
 -- Non-destructive migration for existing databases (MySQL 8.x & MariaDB safe)
 -- Preserves all existing tables and records.
 -- --------------------------------------------------------
+SET @sql = (SELECT IF(
+  COALESCE((SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'username'), 254) < 254
+  OR COALESCE((SELECT COLLATION_NAME FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'username'), 'utf8mb4_general_ci') <> 'utf8mb4_general_ci',
+  'ALTER TABLE `users` MODIFY COLUMN `username` varchar(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL',
+  'SELECT 1'
+));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 SET @sql = (SELECT IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role') = 0,
   'ALTER TABLE `users` ADD COLUMN `role` varchar(20) NOT NULL DEFAULT ''USER'' AFTER `pregnancy_week`',
